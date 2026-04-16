@@ -1,27 +1,48 @@
-# Copilot Instructions – QPick v2
+# Copilot Instructions — QPick v2 (React Native, offline-first, multi-ERP)
 
-## Project context
-This repository contains the QPick v2 product by Quantinfor.
-It is a mobile warehouse solution (WMS) designed to work with multiple ERPs.
+## Project summary
+QPick v2 is a mobile WMS app (React Native) with a backend API.
+It must support multiple ERPs via adapters and work reliably in warehouses.
+
+## Data safety / compliance (MANDATORY)
+- NEVER include client personal data in issues, code comments, or prompts.
+- NEVER add credentials, tokens, API keys, passwords, connection strings, or secrets.
+- If examples are needed, use anonymized/sample data only.
 
 ## Tech stack
-- Frontend: React Native
-- Backend: API-based architecture
-- Mobile app must support offline-first operation
+- Mobile: React Native (TypeScript if present; otherwise JavaScript)
+- Architecture: API-driven, multi-ERP via adapter layer
+- Offline-first: app must work with intermittent connectivity
 
-## Architecture principles
-- Prefer clean and readable code
-- Separate business logic from UI components
-- Avoid hardcoded configuration or credentials
-- Keep ERP-specific logic isolated
+## Core behavior requirements
+- Operations can be in-progress, paused, resumed, completed.
+- Barcode scanning is a core interaction for operations.
+- Inventory submission is recorded to ERP but final validation happens in ERP (no automatic “final posting”).
 
-## Git rules
-- Never commit directly to main
-- Always work via Pull Requests
-- Follow the acceptance criteria defined in GitHub Issues
+## Architecture rules (mobile)
+- Keep UI (screens) thin; business rules live in services/domain layer.
+- Prefer predictable state management; avoid hidden state in components.
+- Separate modules by domain: auth, operations (picking/inbound/inventory/transfers), masterdata, sync.
+
+### Offline-first rules
+- Every “write” action creates a local event first (queue).
+- Sync is asynchronous and retryable.
+- UI must show sync status (online/offline/pending/error) without blocking the operator.
+- Avoid data loss: operations must be resumable after app restart.
+
+## Backend / integration rules
+- ERP-specific logic must be isolated in adapters (no ERP hardcoding in core).
+- Ensure idempotency for sync operations (safe retries).
+- Use clear DTOs and validation at API boundaries.
+
+## Git / workflow
+- Do not push directly to main.
+- Work via Pull Requests only.
+- For each change, reference the GitHub Issue and restate acceptance criteria in the PR description.
 
 ## Quality bar
-- Code must compile/run
-- Avoid breaking existing behavior
-- Add basic error handling where relevant
-- Prefer clarity over clever solutions
+- Code must build/run.
+- Implement acceptance criteria from the Issue (Given/When/Then).
+- Add minimal tests where practical (unit tests for domain logic).
+- Add basic error handling and logging for sync failures.
+``
